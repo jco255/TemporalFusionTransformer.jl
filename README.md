@@ -4,6 +4,8 @@ It is everything you want in a forecasting model -- interpretability, static/cat
 nonlinear transformations, encoder/decoder RNN backbone, etc.
 Some [Oxford/Google people](https://arxiv.org/pdf/1912.09363) came up with everything.
 
+![](/assets/TFTarchitecture.gif)
+
 ### Example
 
 ```
