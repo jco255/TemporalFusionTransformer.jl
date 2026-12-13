@@ -23,7 +23,7 @@ function VariableSelectionNetwork(
     prescalers::Dict{String, Dense} = Dict{String, Dense}(),
 )
     input_size_total = input_sizes |> values |> sum
-    println("input_size_total:$input_size_total")
+    # println("input_size_total:$input_size_total")
 
     flattened_grn = nothing
     if length(input_sizes) > 1
@@ -91,20 +91,20 @@ function (self::VariableSelectionNetwork)(x::Dict, context::Union{Nothing, Array
         var_outputs   = [last(pair)  for pair in var_out_and_weight_in]
 
         var_outputs = stack(var_outputs, dims=1)
-        println("VSN var_outputs:", size(var_outputs)) # (3, 5, 7, 2)    python: (Nbatch, Nencoder, Nhidden, Nvariables)
+        # println("VSN var_outputs:", size(var_outputs)) # (3, 5, 7, 2)    python: (Nbatch, Nencoder, Nhidden, Nvariables)
 
         # calculate variable weights
         flat_embedding = cat(weight_inputs..., dims=1)
-        println("VSN flat_embedding:", size(flat_embedding)) # (3*4, 7, 2)
+        # println("VSN flat_embedding:", size(flat_embedding)) # (3*4, 7, 2)
         sparse_weights = self.flattened_grn(flat_embedding, context)
         a = size(sparse_weights)                                        # (3, 7, 2)
         sparse_weights = reshape(softmax(sparse_weights), a[1], 1, a[2], a[3])
-        println("VSN sparse_weights from $a to ", size(sparse_weights)) # (3, 1, 7, 2)  (Nvars, 1, Nencoder, Nbatch)
+        # println("VSN sparse_weights from $a to ", size(sparse_weights)) # (3, 1, 7, 2)  (Nvars, 1, Nencoder, Nbatch)
 
         outputs = var_outputs .* sparse_weights
         a = size(outputs)                                  # (3, 5, 7, 2)    (Nvars, Nhidden, Nencoder, Nbatch)
         outputs = dropdims(sum(outputs, dims=1), dims=1)
-        println("VSN outputs from $a to ", size(outputs))  # (5, 7, 2)   (Nhidden, Nencoder, Nbatch)
+        # println("VSN outputs from $a to ", size(outputs))  # (5, 7, 2)   (Nhidden, Nencoder, Nbatch)
 
     elseif length(self.input_sizes) == 1
         # for one input, do not perform variable selection but just encoding
@@ -112,12 +112,14 @@ function (self::VariableSelectionNetwork)(x::Dict, context::Union{Nothing, Array
         variable_embedding = x[name]
         if haskey(self.prescalers, name)
             a = size(variable_embedding)
+            # println("VSN transforming name:$name $a") # (29, 2)
+            # println("VSN prescalers type:", typeof(self.prescalers[name]))
             variable_embedding = self.prescalers[name](variable_embedding)
             b = size(variable_embedding)
-            println("VSN transforming $a to $b") # (1, 7, 2) -> (4, 7, 2) aka (Nin, Nencoder, Nbatch)
+            # println("VSN transforming $a to $b") # (1, 7, 2) -> (4, 7, 2) aka (Nin, Nencoder, Nbatch)
         end
         outputs = self.single_variable_grns[name](variable_embedding)
-        println("VSN outputs: $(size(outputs))") # (5, 7, 2)  aka  (Nhidden, Nencoder, Nbatch)
+        # println("VSN outputs: $(size(outputs))") # (5, 7, 2)  aka  (Nhidden, Nencoder, Nbatch)
         # fast forward if only one variable
         if ndims(outputs) == 3  # -> Nvars, Nhidden, Nencoder, Nbatch
             sparse_weights = ones(1, size(outputs, 1), size(outputs, 2), size(outputs, 3)) 
@@ -125,7 +127,7 @@ function (self::VariableSelectionNetwork)(x::Dict, context::Union{Nothing, Array
             sparse_weights = ones(1, size(outputs, 1), size(outputs, 2))
         end
     else  # for no input
-        outputs = zeros(size(context)...)
+        outputs = zeros(size(context)...)   #  16, 1, 2
         if ndims(outputs) == 3  # -> Nvars, Nhidden, Nencoder, Nbatch
             sparse_weights = zeros(0, size(outputs, 1), size(outputs, 2), size(outputs, 3))
         else  # ndims == 2 -> Nvars, Nhidden, Nencoder

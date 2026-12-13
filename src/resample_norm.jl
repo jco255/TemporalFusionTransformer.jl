@@ -20,12 +20,12 @@ function (u::ResampleNorm)(x)
         if ndims(x)<=2
             a = size(x)
             x = u.resample(x)
-            println("ResampleNorm about to interp Nin:$(u.Nin) Nout:$(u.Nout) x:$a -> $(size(x)) ndims:$(ndims(x))")
+            # println("ResampleNorm about to interp Nin:$(u.Nin) Nout:$(u.Nout) x:$a -> $(size(x)) ndims:$(ndims(x))")
         else
             @assert ndims(x)==3
             Nin, Ntime, Nbatch = size(x)
             x_flat = reshape(x, Nin, Ntime*Nbatch)
-            println("ResampleNorm about to interp Nin:$(u.Nin) Nout:$(u.Nout) x:$(size(x)) x_flat:$(size(x_flat)) interp:$(size(u.resample.matrix))")
+            # println("ResampleNorm about to interp Nin:$(u.Nin) Nout:$(u.Nout) x:$(size(x)) x_flat:$(size(x_flat)) interp:$(size(u.resample.matrix))")
             x = u.resample(x_flat)
             x = reshape(x, :, Ntime, Nbatch)
         end

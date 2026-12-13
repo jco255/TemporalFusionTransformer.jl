@@ -56,7 +56,7 @@ function (u::GatedResidualNetwork)(x, context=nothing, residual=nothing)
     end
 
     if u.Nin != u.Nout && !u.residual
-        println("GRN Nin:$(u.Nin) Nout:$(u.Nout) context:$(isnothing(context) ? nothing : size(context)) residual:$(isnothing(residual) ? nothing : size(residual))")
+        # println("GRN Nin:$(u.Nin) Nout:$(u.Nout) context:$(isnothing(context) ? nothing : size(context)) residual:$(isnothing(residual) ? nothing : size(residual))")
         residual = u.resample_norm(residual)
     end
 

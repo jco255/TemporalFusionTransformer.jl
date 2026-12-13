@@ -62,16 +62,16 @@ end
 function (u::TimeDistributedInterpolation)(x)
     if ndims(x) <= 2
         out = u.matrix * x
-        println("u:$(u.Nout) $(ndims(x)) size:$(size(x)) out:$(size(out))")
+        # println("u:$(u.Nout) $(ndims(x)) size:$(size(x)) out:$(size(out))")
         return out
 
     elseif ndims(x) == 3
         Nin, Ntime, Nbatch = size(x)
         x_flat = reshape(x, Nin, Ntime * Nbatch)
         y_flat = u.matrix * x_flat
-        println("TDI x:$(size(x)) x_flat:$(size(x_flat)) y_flat:$(size(y_flat)) matrix:$(size(u.matrix))")
+        # println("TDI x:$(size(x)) x_flat:$(size(x_flat)) y_flat:$(size(y_flat)) matrix:$(size(u.matrix))")
         out = reshape(y_flat, u.Nout, Ntime, Nbatch)
-        println("TDI u:$(u.Nout) $(ndims(x)) size:$(size(x)) out:$(size(out))")
+        # println("TDI u:$(u.Nout) $(ndims(x)) size:$(size(x)) out:$(size(out))")
         return out
     end
     error("cant handle shape x:$(size(x))")
