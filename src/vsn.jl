@@ -73,8 +73,9 @@ function VariableSelectionNetwork(
     )
 end
 
+# This can be used on static variables of shape (1, Nbatch)
+# or dynamic (encoder/decoder) variables of shape (1, Nencoder, Nbatch)
 function (self::VariableSelectionNetwork)(x::Dict, context::Union{Nothing, Array} = nothing)
-    # input size is 1 x encoder_len x batch
     get_var = name -> begin
         variable_embedding = x[name]
         if haskey(self.prescalers, name)
@@ -98,7 +99,7 @@ function (self::VariableSelectionNetwork)(x::Dict, context::Union{Nothing, Array
         # println("VSN flat_embedding:", size(flat_embedding)) # (3*4, 7, 2)
         sparse_weights = self.flattened_grn(flat_embedding, context)
         a = size(sparse_weights)                                        # (3, 7, 2)
-        sparse_weights = reshape(softmax(sparse_weights), a[1], 1, a[2], a[3])
+        sparse_weights = reshape(softmax(sparse_weights), a[1], 1, a[2:end]...)
         # println("VSN sparse_weights from $a to ", size(sparse_weights)) # (3, 1, 7, 2)  (Nvars, 1, Nencoder, Nbatch)
 
         outputs = var_outputs .* sparse_weights

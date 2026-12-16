@@ -238,12 +238,11 @@ function (self::TemporalFusionTransformer7)(x::Dict)
     static_variables = vcat(self.static_reals, self.static_categoricals)
     if length(static_variables) > 0
         # static embeddings will be constant over entire batch
-        static_embedding = Dict(name => input_vectors[name][[1], 1, :] for name in static_variables) # Nin x Nbatch
-        # a = size(static_embedding)
-        # foreach(name -> println("TFT static_embedding $name:", size(static_embedding[name])), keys(static_embedding))
-        static_embedding, static_sparse_weights = self.static_variable_selection(static_embedding)
-        # println("TFT static_embedding from $a to ", size(static_embedding)) # 
-        # println("TFT static_sparse_weights:", size(static_sparse_weights))
+        static_embedding_by_name = Dict(name => input_vectors[name][[1], 1, :] for name in static_variables) # Nin x Nbatch
+        # foreach(name -> println("TFT static_embedding $name:", size(static_embedding_by_name[name])), keys(static_embedding_by_name)) # 1,2
+        static_embedding, static_sparse_weights = self.static_variable_selection(static_embedding_by_name)
+        # println("TFT static_embedding ", size(static_embedding)) # 4, 2
+        # println("TFT static_sparse_weights:", size(static_sparse_weights)) # 1, 4, 2
     else
         static_embedding = zeros(Float32, self.hidden_size, Nbatch)
         static_sparse_weights = zeros(Float32, Nbatch, 0)
